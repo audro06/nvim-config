@@ -291,6 +291,19 @@ sync_nvim() {
   info "플러그인 설치 (lazy-lock.json 버전 기준)"
   nvim --headless "+Lazy! restore" +qa
 
+  # 자동완성 Rust 매처(blink.cmp): 자주 고른 항목을 위로 올리는 기능에 필요 (lua/custom/plugins/blink.lua)
+  # blink가 처음 시작할 때 GitHub에서 미리 빌드된 파일을 받는다. 못 받아도 Lua 매처로 동작하므로 멈추지 않는다
+  local blink_lib="${XDG_DATA_HOME:-$HOME/.local/share}/nvim/lazy/blink.cmp/target/release"
+  if ls "$blink_lib"/libblink_cmp_fuzzy.* >/dev/null 2>&1; then
+    skip "자동완성 Rust 매처 (blink.cmp)"
+  else
+    info "자동완성 Rust 매처 내려받기 (blink.cmp)"
+    nvim --headless -c "lua require('lazy').load { plugins = { 'blink.cmp' } }
+      vim.wait(120000, function() return require('blink.cmp.fuzzy').implementation_type == 'rust' end, 200)" +qa
+    ls "$blink_lib"/libblink_cmp_fuzzy.* >/dev/null 2>&1 ||
+      printf '\033[1;33m경고:\033[0m 자동완성 Rust 매처를 받지 못했습니다. nvim을 켜면 다시 시도합니다 (그동안은 Lua 매처).\n' >&2
+  fi
+
   # Jupyter 노트북: molten용 Python venv + jupytext CLI (lua/custom/plugins/jupyter.lua의 build 단계)
   local jupyter_venv="${XDG_DATA_HOME:-$HOME/.local/share}/nvim/jupyter-venv"
   local rplugin_manifest="${XDG_DATA_HOME:-$HOME/.local/share}/nvim/rplugin.vim"

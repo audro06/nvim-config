@@ -121,6 +121,12 @@ e = errors()
 report(neotest_ok and #e == 0, 'neotest 어댑터 (Python/Java/Rust)', not neotest_ok and tostring(neotest_err) or e[1])
 report(vim.g.molten_image_provider == 'none' or pcall(require, 'image'), '노트북 그래프 표시: ' .. tostring(vim.g.molten_image_provider))
 
+-- 자동완성: Rust 매처(자주 고른 항목을 위로 올림)를 쓰는지. 없으면 blink가 시작할 때 GitHub에서 받는다
+require('lazy').load { plugins = { 'blink.cmp' } }
+local fuzzy = require 'blink.cmp.fuzzy'
+vim.wait(30000, function() return fuzzy.implementation_type == 'rust' end, 100)
+report(fuzzy.implementation_type == 'rust', '자동완성 Rust 매처 (frecency)', fuzzy.implementation_type ~= 'rust' and ('지금은 ' .. tostring(fuzzy.implementation_type) .. ' 매처') or nil)
+
 io.write('\n' .. table.concat(results, '\n') .. '\n')
 vim.cmd 'qa!'
 EOF

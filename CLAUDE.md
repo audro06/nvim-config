@@ -106,6 +106,7 @@ bash scripts/check.sh
 18. **WSL에서는 터미널의 픽셀 크기를 알 수 없다** (`ioctl`이 0을 돌려줌). image.nvim은 글자 한 칸을 8x16으로 가정하는데 Windows Terminal의 Sixel은 한 칸을 10x20으로 취급하므로 `jupyter.lua`에서 보정한다. image.nvim은 `image/utils/term`, molten은 `image.utils.term`으로 같은 파일을 따로 불러서 둘 다 고쳐야 한다.
 19. **Rust 테스트를 디버그(`<leader>xd`)로 실행하면 테스트 출력이 neotest로 넘어오지 않는다** (codelldb). 그래서 `neotest_rust.lua`는 출력이 비어 있으면 종료 코드로 성공/실패를 판정한다.
 20. **LuaSnip은 기본값으로 끝내지 않은 스니펫을 계속 살려 둔다.** blink `super-tab`의 Tab은 스니펫이 살아 있으면 들여쓰기 대신 그 위치로 점프하므로, 다른 줄에서 Tab을 누르면 커서가 예전 스니펫으로 날아간다. 세 군데에서 막고 있다: `snippets.lua`의 `region_check_events`(커서가 벗어나면 끝냄), 파일 전체를 덮는 템플릿(`cp`, `hw`)은 `i(1)` 대신 `i(0)`(전개하자마자 끝냄. 안 그러면 그 안에 펼친 스니펫까지 템플릿의 자식이 되어 region 검사가 듣지 않는다), `plugins/blink.lua`의 `snippets.active`를 `ls.locally_jumpable`로 좁히기. 새 템플릿 스니펫을 만들 때도 마지막 칸은 `i(0)`으로 둔다. 화면 없는 nvim에서 확인할 때는 `ls.lsp_expand` 뒤에 `nvim_feedkeys('', 'x', false)`로 쌓인 키를 처리해야 한다 (안 하면 `jump_active`가 켜진 채라 검사가 건너뛰어진다).
+21. **blink의 자주 고른 항목 올리기(frecency)는 Rust 매처에서만 동작한다.** `init.lua`는 kickstart대로 `fuzzy.implementation = 'lua'`지만 `plugins/blink.lua`가 `prefer_rust_with_warning`으로 덮어쓴다. Rust 매처는 blink가 시작할 때 GitHub에서 받는데, 받는 파일은 플러그인의 git 태그(`version = '1.*'`)로 정해지므로 lock의 커밋이 태그와 맞아야 한다 (`bootstrap.sh`가 미리 받고, `check.sh`가 확인). 고른 기록은 `~/.local/state/nvim/blink/cmp/frecency.dat`. 화면 없는 nvim에서 확인할 때는 메뉴를 띄워 항목을 얻은 뒤 `require('blink.cmp.fuzzy').access(item)`로 고른 것을 기록하고 nvim을 다시 켜서 순서를 본다 (`nvim_feedkeys(..., 'x!')`로 입력 모드를 유지하면 멈춘다). 실제 기록이 섞이지 않게 `XDG_STATE_HOME`을 임시 폴더로 바꿔서 돌린다.
 
 ## 알려진 한계
 
