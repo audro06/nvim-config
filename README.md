@@ -62,6 +62,7 @@ macOS에서는 Homebrew와 Xcode Command Line Tools(`xcode-select --install`)가
 | `lua/custom/rust.lua` | Rust 실행 대상 판별, 테스트 명령, 디버그 빌드 |
 | `lua/custom/plugins/competitest.lua` | 코테 테스트케이스 실행 (C++ / Java / Python / Rust) |
 | `lua/custom/plugins/harpoon.lua` | 파일 빠른 이동 |
+| `lua/custom/plugins/blink.lua` | 자동완성 개인 설정 (Tab은 커서가 스니펫 안에 있을 때만 다음 칸으로 이동) |
 | `lua/custom/mason.lua` | 언어별 파일에서 Mason 도구를 설치하는 헬퍼 |
 | `scripts/bootstrap.sh` | 새 컴퓨터 설치 스크립트 |
 | `scripts/check.sh` | 설정 점검 (포맷, 시작 오류, 언어별 파일 열기, 단축키) |
