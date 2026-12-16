@@ -23,6 +23,7 @@ bash /tmp/nvim-config/scripts/bootstrap.sh
 | Java | SDKMAN, Temurin 26 (기본), Maven, Gradle |
 | Python | uv |
 | Markdown 수식 변환기 | `latex2text` (`uv tool install pylatexenc`) → `~/.local/bin` |
+| 한/영 자동 전환 | macOS: `brew`로 macism 설치 / WSL: 설치할 것 없음 (Windows PowerShell 사용) |
 | Rust | rustup (stable) + rust-src, clippy, rustfmt |
 | Claude Code | 네이티브 설치 → `~/.local/bin/claude` |
 | 이 설정 | `~/.config/nvim`에 clone (기존 설정은 `nvim.backup-<날짜>`로 백업) |
@@ -49,6 +50,7 @@ macOS에서는 Homebrew와 Xcode Command Line Tools(`xcode-select --install`)가
 |---|---|
 | `init.lua` | kickstart 기본 설정 (LSP, 자동완성, treesitter, git 표시 등). 플러그인 관리자는 lazy.nvim |
 | `lua/custom/settings.lua` | 개인 옵션, 진단 표시, Copilot 설정 |
+| `lua/custom/ime.lua` | 한/영 자동 전환 (insert 모드를 나가면 영어, 다시 들어가면 원래대로) |
 | `lua/custom/snippets.lua` | C++ 스니펫 (`cp`, `hw`, `fori`) |
 | `after/ftplugin/cpp.lua` | C++ F4 (컴파일 + 실행) |
 | `lua/custom/plugins/java.lua` | nvim-jdtls, Java 디버깅 |
@@ -119,6 +121,13 @@ F4 / F9는 현재 파일 위치를 보고 무엇을 실행할지 정한다.
 - 수식에는 문법 색이 입혀지고, 커서가 없는 줄에서는 유니코드로 바뀌어 보인다 (`\alpha^2` → `α^2`, `\frac{a}{b}` → `a/b`). 커서를 올리거나 insert 모드에서는 원문이 보인다.
 - 근사치라서 분수·행렬처럼 2차원인 수식은 한 줄로 펴져 보인다. 정확한 모양은 GitHub 등에서 확인한다.
 - `latex2text`가 없으면 원문에 문법 색만 입혀서 보인다 (설치: `uv tool install pylatexenc`).
+
+### 한/영 자동 전환
+
+- insert 모드(Claude 창 같은 터미널 모드 포함)를 나가면 입력기가 영어로 바뀌고, 다시 insert 모드에 들어가면 나갈 때의 상태(한글이었으면 한글)로 돌아온다. 그래서 한글을 치다가 Esc를 눌러도 바로 `hjkl`, `dd` 같은 명령이 먹는다.
+- 명령줄(`:`, `/`)에서 한글을 쓰고 나올 때, 다른 창에 갔다 올 때, nvim을 켤 때도 normal 모드면 영어로 바꾼다.
+- WSL: Windows 입력기를 PowerShell로 바꾼다 (Windows Terminal에서 확인. nvim을 켜고 1초쯤 뒤부터 동작). macOS: macism으로 입력 소스를 바꾼다.
+- ssh로 접속한 서버나 리눅스 데스크톱에서는 동작하지 않는다. 끄려면 `lua/custom/settings.lua`에서 `require 'custom.ime'` 앞에 `vim.g.ime_auto_switch = false`.
 
 ## 단축키
 

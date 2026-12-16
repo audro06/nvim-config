@@ -105,6 +105,11 @@ install_system_packages() {
       info "brew 패키지 설치: ${missing[*]}"
       brew install "${missing[@]}"
     fi
+    # macism: normal 모드로 나갈 때 입력 소스를 영어로 바꾸는 데 사용 (lua/custom/ime.lua)
+    if command -v macism >/dev/null; then skip "macism (한/영 자동 전환)"; else
+      info "macism 설치 (한/영 자동 전환)"
+      brew install laishulu/homebrew/macism
+    fi
     # Nerd Font (init.lua의 have_nerd_font = true): 설치 후 터미널 글꼴로 직접 선택해야 한다
     if brew list --cask "$NERD_FONT_CASK" >/dev/null 2>&1; then
       skip "Nerd Font ($NERD_FONT_CASK)"

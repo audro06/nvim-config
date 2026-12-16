@@ -52,3 +52,6 @@ vim.api.nvim_create_autocmd({ 'VimEnter', 'BufRead', 'BufNewFile' }, {
     end
   end,
 })
+
+-- 한/영 입력기 자동 전환 (normal 모드에서 한글이 입력되지 않게)
+require 'custom.ime'
