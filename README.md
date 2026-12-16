@@ -50,6 +50,7 @@ macOS에서는 Homebrew와 Xcode Command Line Tools(`xcode-select --install`)가
 |---|---|
 | `init.lua` | kickstart 기본 설정 (LSP, 자동완성, treesitter, git 표시 등). 플러그인 관리자는 lazy.nvim |
 | `lua/custom/settings.lua` | 개인 옵션, 진단 표시, Copilot 설정 |
+| `lua/custom/lsp_ui.lua` | 함수·변수 정보 보기, Ctrl+클릭으로 정의 이동 (VS Code 방식) |
 | `lua/custom/ime.lua` | 한/영 자동 전환 (insert 모드를 나가면 영어, 다시 들어가면 원래대로) |
 | `lua/custom/snippets.lua` | C++ 스니펫 (`cp`, `hw`, `fori`) |
 | `after/ftplugin/cpp.lua` | C++ F4 (컴파일 + 실행) |
@@ -154,6 +155,10 @@ F4 / F9는 현재 파일 위치를 보고 무엇을 실행할지 정한다.
 | `F5`–`F8` | competitest: 실행 / 테스트케이스 추가 / 수정 / 받기 |
 | `F9` `F10` `F11` | 디버그: 시작·계속 / step over / step into (Rust는 F9가 빌드까지) |
 | `<leader>b` | 브레이크포인트 |
+| `K` / `gh` | 커서 위치의 함수·변수 정보 (시그니처, 인자, 리턴 타입, 문서). 한 번 더 누르면 팝업 안으로 들어가 스크롤, `Esc`로 닫기 |
+| Ctrl+클릭 / `F12` | 정의로 이동 (후보가 여럿이면 quickfix 목록) |
+| Ctrl+오른쪽 클릭, 마우스 뒤로 버튼 | 정의로 이동하기 전 자리로 돌아가기 (`Ctrl+t`와 같음. 정의 이동만 거슬러 올라가고, 더 없으면 멈춤) / 마우스 앞으로 버튼: 다시 가기 |
+| `Ctrl+k` | (insert 모드) 함수 인자 정보 켜기 / 끄기. 인자를 칠 때는 자동으로 뜬다 |
 | `<leader>xt` / `<leader>xf` / `<leader>xa` | 테스트 실행: 커서 위치 / 이 파일 / 전체(현재 폴더) |
 | `<leader>xd` | 커서 위치 테스트 디버그 |
 | `<leader>xs` / `<leader>xo` | 테스트 요약 창 / 실패 출력 보기 |

@@ -108,12 +108,14 @@ report(#formulas > 0, 'Markdown 수식 표시', #formulas == 0 and ('latex2text:
 vim.cmd('edit ' .. dir .. '/a.lua')
 vim.wait(300)
 report(not has_map '<F4>', 'F4는 언어 버퍼 전용 (lua 파일에는 없어야 함)')
-for _, lhs in ipairs { '<leader>cc', '<leader>ni', '<leader>na', '<leader>a', '<leader>b', '<leader>xt', '<leader>xs', '<F9>', 'gl' } do
+for _, lhs in ipairs { '<leader>cc', '<leader>ni', '<leader>na', '<leader>a', '<leader>b', '<leader>xt', '<leader>xs', '<F9>', 'gl', '<X1Mouse>' } do
   report(has_map(lhs), lhs .. ' 단축키')
 end
 local ime = package.loaded['custom.ime']
 local ime_expected = (vim.fn.has 'wsl' == 1 and vim.fn.executable 'powershell.exe' == 1) or (vim.fn.has 'mac' == 1 and vim.fn.executable 'macism' == 1)
 report(ime ~= nil and (ime.backend ~= nil) == ime_expected, '한/영 자동 전환', ime and ('전환 도구: ' .. (ime.backend and '있음' or '없음')) or 'custom.ime 안 불러옴')
+local lsp_ui_ok, lsp_ui = pcall(vim.api.nvim_get_autocmds, { group = 'custom-lsp-ui', event = 'LspAttach' })
+report(lsp_ui_ok and #lsp_ui == 1, '정보 보기·정의 이동 (lsp_ui.lua)')
 report(vim.fn.exists ':MoltenInit' == 2, ':MoltenInit (안 되면 :Lazy build molten-nvim)')
 report(vim.fn.exists ':ClaudeCode' == 2 or pcall(vim.cmd, 'Lazy load claudecode.nvim'), ':ClaudeCode')
 

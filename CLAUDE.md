@@ -17,6 +17,7 @@
 |---|---|
 | `init.lua` | kickstart 본문을 lazy.nvim spec 형태로 유지한 것. **가급적 건드리지 않는다.** SECTION 1~2(옵션, 단축키)는 upstream과 같고, SECTION 3 이후가 lazy spec. upstream과 다른 곳: `have_nerd_font = true`, LSP `servers` 표(clangd, rust_analyzer), treesitter 파서 목록, autopairs·copilot 플러그인, blink `super-tab`, conform `enabled_filetypes`, lazy `rocks` 끄기, 맨 끝의 `require 'custom.*'` |
 | `lua/custom/settings.lua` | 개인 옵션, 진단 표시, Copilot 설정 |
+| `lua/custom/lsp_ui.lua` | 함수·변수 정보 보기(`K`, `gh`)와 정의 이동(Ctrl+클릭, `F12`). LSP가 붙은 버퍼에만 |
 | `lua/custom/ime.lua` | 한/영 자동 전환 (WSL: PowerShell로 Windows 입력기, macOS: macism) |
 | `lua/custom/snippets.lua` | LuaSnip 설정과 스니펫 (C++) |
 | `lua/custom/plugins/*.lua` | 플러그인 spec. lazy.nvim이 자동으로 읽는다 (`{ import = 'custom.plugins' }`) |
@@ -49,6 +50,7 @@
 | `F4` | 현재 파일 실행 (언어별 버퍼 전용) | `after/ftplugin/cpp.lua`, `java.lua`, `python.lua`, `after/ftplugin/rust.lua` |
 | `F5`–`F8` | competitest | `competitest.lua` |
 | `gl` | 커서 위치 진단 보기 | `settings.lua` |
+| `K` `gh`, `F12`, Ctrl+클릭 / Ctrl+오른쪽 클릭, 마우스 뒤로·앞으로 버튼, `<Esc>`(팝업 닫기, kickstart 것을 덮어씀) | 정보 보기, 정의로 이동 / 돌아가기 | `lsp_ui.lua` |
 
 ## 작업 규칙
 
@@ -73,6 +75,7 @@ bash scripts/check.sh
 
 - LSP 연결: 파일을 열고 `vim.wait(...)`로 `vim.lsp.get_clients { bufnr = 0 }`를 기다린다. jdtls는 프로젝트를 불러오는 데 30초 이상 걸린다.
 - 디버깅: `dap.listeners.after.event_terminated`로 세션 종료를 기다린다.
+- 정보 보기·정의 이동(`lsp_ui.lua`): LSP가 붙은 뒤 `vim.fn.maparg('gh', 'n', false, true).callback()`을 부르고 떠 있는 창(`nvim_win_get_config(w).relative ~= ''`) 중 내용이 있는 것을 찾는다 (Copilot·진행 표시용 빈 창도 같이 뜬다). `<F12>` 콜백 뒤에는 커서 줄이 바뀌는지, `<C-RightMouse>` 콜백으로 돌아오고 한 번 더 부르면 다른 파일로 넘어가지 않는지 본다. `gh`를 두 번 불러 팝업 안으로 들어가는 것은 응답이 비동기라 두 번째 호출 뒤에도 기다려야 한다. Rust는 `Cargo.toml` 없는 단일 파일이면 rust-analyzer가 아무것도 돌려주지 않으므로 `cargo new`로 만든 프로젝트에서 확인한다. Ctrl+클릭이 터미널에서 nvim까지 오는지는 화면 없는 nvim으로 확인할 수 없다.
 - 테스트(neotest): `require('lazy').load { plugins = { 'neotest' } }`로 먼저 불러온 뒤 단축키 콜백을 부르고, `neotest.state.status_counts(adapter_id)`의 `running`이 0이 될 때까지 기다린다. Python은 `.venv`에 pytest, Java는 jdtls가 프로젝트를 다 불러온 뒤(30초 이상)여야 한다.
 - 노트북 그래프(image.nvim): 터미널 크기를 물어보기 때문에 pty가 필요하다. `script -qfc "stty rows 40 cols 120; NVIM_IMAGE_BACKEND=sixel nvim --headless ..." log`로 돌리고, `require('image').get_images()`와 log 안의 Sixel 시작 문자(`ESC P`)를 확인한다.
 - 노트북: 커널 시작 → 셀 실행 → 저장 → `.ipynb` JSON에 출력이 들어갔는지 확인.
@@ -111,6 +114,8 @@ bash scripts/check.sh
 21. **blink의 자주 고른 항목 올리기(frecency)는 Rust 매처에서만 동작한다.** `init.lua`는 kickstart대로 `fuzzy.implementation = 'lua'`지만 `plugins/blink.lua`가 `prefer_rust_with_warning`으로 덮어쓴다. Rust 매처는 blink가 시작할 때 GitHub에서 받는데, 받는 파일은 플러그인의 git 태그(`version = '1.*'`)로 정해지므로 lock의 커밋이 태그와 맞아야 한다 (`bootstrap.sh`가 미리 받고, `check.sh`가 확인). 고른 기록은 `~/.local/state/nvim/blink/cmp/frecency.dat`. 화면 없는 nvim에서 확인할 때는 메뉴를 띄워 항목을 얻은 뒤 `require('blink.cmp.fuzzy').access(item)`로 고른 것을 기록하고 nvim을 다시 켜서 순서를 본다 (`nvim_feedkeys(..., 'x!')`로 입력 모드를 유지하면 멈춘다). 실제 기록이 섞이지 않게 `XDG_STATE_HOME`을 임시 폴더로 바꿔서 돌린다.
 22. **render-markdown의 수식 표시는 treesitter `latex` 파서와 변환기(`utftex` 또는 `latex2text`)가 둘 다 있어야 한다.** 하나라도 없으면 오류 없이 조용히 원문으로 보인다. `latex` 파서는 `generate = true`라 설치할 때 tree-sitter CLI와 node가 필요하다. 또 기본값 `position = 'center'`는 여러 줄 `$$` 블록을 원문 위에 한 줄 더 그리고 원문을 그대로 두어서 표시가 안 된 것처럼 보인다. `markdown.lua`는 `'replace'`(원문 줄을 숨기고 그 자리에 표시)를 쓴다.
 23. **WSL에서 Windows 입력기의 한/영 상태는 `WM_IME_CONTROL`의 변환 모드(`IMC_GETCONVERSIONMODE`=1, `IMC_SETCONVERSIONMODE`=2) 1번 비트로 읽고 바꾼다.** Windows Terminal에서는 열림 상태(`IMC_GETOPENSTATUS`)가 한/영과 상관없이 늘 1이라 쓸 수 없다 (2026-12, Microsoft 한국어 IME에서 확인). 입력기 창이 없는 창은 0xFFFF 같은 값을 돌려주므로 `ime.lua`에서 걸러낸다. PowerShell은 시작에 1초쯤 걸리므로 `-Command -`로 하나를 띄워 두고 stdin으로 명령만 보낸다 (한 번에 3ms).
+24. **jdtls는 붙은 뒤에 기능(hover, definition 등)을 등록한다.** `LspAttach` 시점의 `client:supports_method(...)`는 false라서, 이걸로 단축키를 거르면 Java 버퍼에만 단축키가 안 생긴다. `lsp_ui.lua`는 거르지 않고 붙인다.
+25. **정의에서 돌아가기에 `Ctrl+o`(점프 목록)를 쓰면 예전에 열었던 다른 파일까지 거슬러 올라간다.** `lsp_ui.lua`는 태그 스택(`vim.lsp.buf.definition`이 이동 전 자리를 쌓음, `:pop`)을 쓰고, 스택이 비면 멈춘다. telescope의 `lsp_definitions`(`grd`)는 태그 스택에 쌓지 않으므로 여기에 쓰지 않는다.
 
 ## 알려진 한계
 
