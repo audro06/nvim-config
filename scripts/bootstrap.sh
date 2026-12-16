@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # nvim-config 설치 스크립트 (Ubuntu/WSL, macOS)
 #
-#   Neovim, Java(SDKMAN), Maven, Gradle, uv, Rust(rustup), Claude Code, tree-sitter CLI를 설치하고
+#   Neovim, Java(SDKMAN), Maven, Gradle, uv, Rust(rustup), Claude Code, tree-sitter CLI, 수식 변환기(latex2text)를 설치하고
 #   이 저장소를 ~/.config/nvim 에 받은 뒤 플러그인 / treesitter 파서 / Mason 도구 / JUnit 실행용 jar까지 설치한다.
 #   이미 설치된 항목은 건너뛰므로 여러 번 실행해도 안전하다.
 #
@@ -24,8 +24,8 @@ LOCAL_OPT="$HOME/.local/opt"
 
 # Mason으로 설치할 도구 (언어 서버 / 디버거 / 포매터)
 MASON_PACKAGES="clangd codelldb lua-language-server stylua jdtls java-debug-adapter pyright ruff debugpy rust-analyzer"
-# treesitter 파서 (init.lua 기본 목록 + C++/Java/Python)
-TS_PARSERS="'bash','c','cpp','diff','html','java','lua','luadoc','markdown','markdown_inline','python','query','rust','toml','vim','vimdoc','yaml'"
+# treesitter 파서 (init.lua 기본 목록 + C++/Java/Python + Markdown용 yaml/latex)
+TS_PARSERS="'bash','c','cpp','diff','html','java','latex','lua','luadoc','markdown','markdown_inline','python','query','rust','toml','vim','vimdoc','yaml'"
 
 SKIP_SYSTEM=0
 for arg in "$@"; do
@@ -208,6 +208,14 @@ install_uv() {
   fi
 }
 
+# Markdown 수식을 nvim 안에서 유니코드로 표시 (lua/custom/plugins/markdown.lua의 render-markdown)
+install_latex2text() {
+  if [ -x "$LOCAL_BIN/latex2text" ]; then skip "수식 변환기 (latex2text)"; else
+    info "수식 변환기 설치 (pylatexenc의 latex2text)"
+    "$LOCAL_BIN/uv" tool install pylatexenc
+  fi
+}
+
 # ---------------------------------------------------------------- Rust (rustup)
 install_rust() {
   if [ -x "$HOME/.cargo/bin/rustup" ]; then skip "Rust (rustup)"; else
@@ -371,6 +379,7 @@ install_neovim
 install_tree_sitter
 install_java
 install_uv
+install_latex2text
 install_rust
 install_claude
 ensure_path

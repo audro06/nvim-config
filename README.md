@@ -1,7 +1,7 @@
 # nvim-config
 
 [kickstart.nvim](https://github.com/nvim-lua/kickstart.nvim) 기반 개인 Neovim 설정.
-C++ / Java / Python / Rust 개발과 코테, 테스트 실행(neotest), Jupyter 노트북(.ipynb), Markdown 렌더링, 오른쪽 분할창의 Claude Code 채팅을 지원한다.
+C++ / Java / Python / Rust 개발과 코테, 테스트 실행(neotest), Jupyter 노트북(.ipynb), Markdown 렌더링(수식 포함), 오른쪽 분할창의 Claude Code 채팅을 지원한다.
 
 ## 설치
 
@@ -22,6 +22,7 @@ bash /tmp/nvim-config/scripts/bootstrap.sh
 | tree-sitter CLI | v0.26.7 → `~/.local/bin` |
 | Java | SDKMAN, Temurin 26 (기본), Maven, Gradle |
 | Python | uv |
+| Markdown 수식 변환기 | `latex2text` (`uv tool install pylatexenc`) → `~/.local/bin` |
 | Rust | rustup (stable) + rust-src, clippy, rustfmt |
 | Claude Code | 네이티브 설치 → `~/.local/bin/claude` |
 | 이 설정 | `~/.config/nvim`에 clone (기존 설정은 `nvim.backup-<날짜>`로 백업) |
@@ -55,7 +56,7 @@ macOS에서는 Homebrew와 Xcode Command Line Tools(`xcode-select --install`)가
 | `lua/custom/plugins/jupyter.lua` | .ipynb 편집(jupytext.nvim) + 셀 실행(molten.nvim) + 그래프 표시(image.nvim) |
 | `lua/custom/plugins/neotest.lua` | 테스트 실행 (neotest: Python pytest / Java JUnit / Rust) |
 | `lua/custom/neotest_rust.lua` | neotest용 Rust 어댑터 (`cargo test`, 단일 파일은 `rustc --test`) |
-| `lua/custom/plugins/markdown.lua` | .md 파일을 nvim 안에서 렌더링 (render-markdown.nvim) |
+| `lua/custom/plugins/markdown.lua` | .md 파일을 nvim 안에서 렌더링 (render-markdown.nvim, 수식은 유니코드로) |
 | `lua/custom/plugins/claudecode.lua` | Claude Code 오른쪽 분할창 (claudecode.nvim) |
 | `lua/custom/plugins/dap.lua` | 디버거 공통 (nvim-dap, C++/Rust codelldb) |
 | `after/ftplugin/rust.lua` | Rust 단축키 (F4 실행, F9 디버그, `<leader>r` cargo) |
@@ -111,6 +112,13 @@ F4 / F9는 현재 파일 위치를 보고 무엇을 실행할지 정한다.
   그 밖의 터미널이거나 ImageMagick이 없으면 기본 이미지 뷰어 창으로 열린다 (WSL은 Windows 뷰어). `<leader>np`는 언제나 뷰어 창으로 연다.
   자동 판별이 틀리면 환경 변수로 지정: `NVIM_IMAGE_BACKEND=sixel` / `kitty` / `none` (tmux 안에서는 직접 지정해야 한다).
 - 주의: 노트북과 같은 이름의 `.py` 파일(`hw.ipynb` ↔ `hw.py`)이 같은 폴더에 있으면 jupytext가 그 `.py`를 노트북 내용으로 읽는다.
+
+### Markdown 수식
+
+- LaTeX 문법으로 쓴다: 문장 안은 `$E = mc^2$`, 따로 떨어진 수식은 `$$` 두 줄 사이에.
+- 수식에는 문법 색이 입혀지고, 커서가 없는 줄에서는 유니코드로 바뀌어 보인다 (`\alpha^2` → `α^2`, `\frac{a}{b}` → `a/b`). 커서를 올리거나 insert 모드에서는 원문이 보인다.
+- 근사치라서 분수·행렬처럼 2차원인 수식은 한 줄로 펴져 보인다. 정확한 모양은 GitHub 등에서 확인한다.
+- `latex2text`가 없으면 원문에 문법 색만 입혀서 보인다 (설치: `uv tool install pylatexenc`).
 
 ## 단축키
 

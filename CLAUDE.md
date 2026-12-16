@@ -8,7 +8,7 @@
 - **플러그인 관리자는 lazy.nvim.** upstream은 `vim.pack`으로 옮겼지만 이 저장소는 따라가지 않는다 (함정 15번).
 - 대상 환경: Ubuntu 24.04(WSL2 포함)와 macOS. **Neovim 0.12 이상 필수** (nvim-treesitter `main` 브랜치가 0.12를 요구).
 - 원격: `origin` = `audro06/nvim-config` (기본 브랜치 `master`), `upstream` = `nvim-lua/kickstart.nvim`.
-- 지원 기능: C++ / Java / Python / Rust (LSP, 디버깅, F4 실행), 테스트(neotest: Python / Java / Rust), 코테(competitest), Jupyter 노트북, Markdown 렌더링, Claude Code 창, Copilot.
+- 지원 기능: C++ / Java / Python / Rust (LSP, 디버깅, F4 실행), 테스트(neotest: Python / Java / Rust), 코테(competitest), Jupyter 노트북, Markdown 렌더링(수식 포함), Claude Code 창, Copilot.
 - Nerd Font를 쓴다 (`vim.g.have_nerd_font = true`, 터미널 글꼴은 `D2CodingLigature Nerd Font Mono`). 아이콘을 쓰는 플러그인을 추가할 때는 이 값이 `false`여도 깨지지 않게 일반 문자 대체를 둔다 (`markdown.lua`, `neotest.lua` 참고).
 
 ## 구조
@@ -66,7 +66,7 @@
 bash scripts/check.sh
 ```
 
-포맷, 시작 오류, 언어별 파일 열기, 단축키, Markdown 렌더링, `lazy-lock.json` 변동 여부를 확인한다. 커밋 전에 반드시 통과시킨다. GitHub Actions(`.github/workflows/check.yml`)는 포맷과 셸 스크립트만 본다.
+포맷, 시작 오류, 언어별 파일 열기, 단축키, Markdown 렌더링(수식 포함), `lazy-lock.json` 변동 여부를 확인한다. 커밋 전에 반드시 통과시킨다. GitHub Actions(`.github/workflows/check.yml`)는 포맷과 셸 스크립트만 본다.
 
 `check.sh`가 **보지 않는 것**은 화면 없는 nvim으로 직접 확인한다:
 
@@ -107,11 +107,12 @@ bash scripts/check.sh
 19. **Rust 테스트를 디버그(`<leader>xd`)로 실행하면 테스트 출력이 neotest로 넘어오지 않는다** (codelldb). 그래서 `neotest_rust.lua`는 출력이 비어 있으면 종료 코드로 성공/실패를 판정한다.
 20. **LuaSnip은 기본값으로 끝내지 않은 스니펫을 계속 살려 둔다.** blink `super-tab`의 Tab은 스니펫이 살아 있으면 들여쓰기 대신 그 위치로 점프하므로, 다른 줄에서 Tab을 누르면 커서가 예전 스니펫으로 날아간다. 세 군데에서 막고 있다: `snippets.lua`의 `region_check_events`(커서가 벗어나면 끝냄), 파일 전체를 덮는 템플릿(`cp`, `hw`)은 `i(1)` 대신 `i(0)`(전개하자마자 끝냄. 안 그러면 그 안에 펼친 스니펫까지 템플릿의 자식이 되어 region 검사가 듣지 않는다), `plugins/blink.lua`의 `snippets.active`를 `ls.locally_jumpable`로 좁히기. 새 템플릿 스니펫을 만들 때도 마지막 칸은 `i(0)`으로 둔다. 화면 없는 nvim에서 확인할 때는 `ls.lsp_expand` 뒤에 `nvim_feedkeys('', 'x', false)`로 쌓인 키를 처리해야 한다 (안 하면 `jump_active`가 켜진 채라 검사가 건너뛰어진다).
 21. **blink의 자주 고른 항목 올리기(frecency)는 Rust 매처에서만 동작한다.** `init.lua`는 kickstart대로 `fuzzy.implementation = 'lua'`지만 `plugins/blink.lua`가 `prefer_rust_with_warning`으로 덮어쓴다. Rust 매처는 blink가 시작할 때 GitHub에서 받는데, 받는 파일은 플러그인의 git 태그(`version = '1.*'`)로 정해지므로 lock의 커밋이 태그와 맞아야 한다 (`bootstrap.sh`가 미리 받고, `check.sh`가 확인). 고른 기록은 `~/.local/state/nvim/blink/cmp/frecency.dat`. 화면 없는 nvim에서 확인할 때는 메뉴를 띄워 항목을 얻은 뒤 `require('blink.cmp.fuzzy').access(item)`로 고른 것을 기록하고 nvim을 다시 켜서 순서를 본다 (`nvim_feedkeys(..., 'x!')`로 입력 모드를 유지하면 멈춘다). 실제 기록이 섞이지 않게 `XDG_STATE_HOME`을 임시 폴더로 바꿔서 돌린다.
+22. **render-markdown의 수식 표시는 treesitter `latex` 파서와 변환기(`utftex` 또는 `latex2text`)가 둘 다 있어야 한다.** 하나라도 없으면 오류 없이 조용히 원문으로 보인다. `latex` 파서는 `generate = true`라 설치할 때 tree-sitter CLI와 node가 필요하다. 또 기본값 `position = 'center'`는 여러 줄 `$$` 블록을 원문 위에 한 줄 더 그리고 원문을 그대로 두어서 표시가 안 된 것처럼 보인다. `markdown.lua`는 `'replace'`(원문 줄을 숨기고 그 자리에 표시)를 쓴다.
 
 ## 알려진 한계
 
 - 노트북 그래프는 Windows Terminal 1.22 이상·WezTerm(Sixel), Kitty·Ghostty에서만 nvim 안에 표시된다. 그 밖의 터미널, tmux 안, ImageMagick이 없는 컴퓨터에서는 별도 이미지 뷰어 창으로 열린다. Sixel은 화면을 다시 그릴 때 깜빡일 수 있다.
-- Markdown의 이미지·수식은 nvim 안에 표시되지 않는다 (image.nvim의 markdown 연동은 꺼 둠).
+- Markdown의 이미지는 nvim 안에 표시되지 않는다 (image.nvim의 markdown 연동은 꺼 둠). 수식은 `latex2text`의 유니코드 근사치라서 분수·행렬 같은 2차원 모양은 한 줄로 펴진다.
 - 테스트(neotest): C++은 어댑터가 없다 (코테는 competitest). Java는 Maven/Gradle 프로젝트만 되고 단일 파일은 안 된다.
 - `:checkhealth`에 남는 경고 중 무시해도 되는 것: jupytext의 healthcheck 오류와 `vim.validate` deprecated(플러그인 쪽 문제), molten의 선택 모듈(plotly 등), image.nvim의 kitty/ueberzug 항목(Sixel을 쓰는 경우), 쓰지 않는 언어 provider(perl, ruby, node).
 - 설치 스크립트의 macOS 분기는 맥북 한 대에서만 실행해 봤다. Intel Mac은 확인하지 못했다.
@@ -121,7 +122,7 @@ bash scripts/check.sh
 
 우선순위 순. 사용자가 요청하지 않은 것은 먼저 물어보고 진행한다.
 
-1. **브라우저 Markdown 미리보기** (이미지·수식·mermaid용). 후보: `brianhuster/live-preview.nvim` (외부 의존성 없음). WSL에서는 브라우저를 `explorer.exe`나 `wslview`로 열어야 한다.
+1. **브라우저 Markdown 미리보기** (이미지·정확한 수식·mermaid용). 후보: `brianhuster/live-preview.nvim` (외부 의존성 없음). WSL에서는 브라우저를 `explorer.exe`나 `wslview`로 열어야 한다.
 2. **Markdown 안의 이미지를 nvim 안에 표시.** `jupyter.lua`의 `setup_image`에서 image.nvim의 `integrations.markdown`을 켜면 된다. 원격 이미지를 자동으로 내려받는 옵션(`download_remote_images`)은 끄는 쪽을 권한다.
 3. **`check.sh` 확장.** LSP 연결과 테스트 실행 확인을 선택 옵션(`--lsp`, `--test`)으로 추가.
 4. **Neovim / 플러그인 버전 올리기.** `bootstrap.sh`의 `NVIM_VERSION`, `TREE_SITTER_VERSION`과 `lazy-lock.json`을 올리고 전체 검증. 한 번에 하나씩.
@@ -134,3 +135,4 @@ bash scripts/check.sh
 - 2026-10: WSL에서 초기 구성 (Java, Python, Claude Code 창, 설치 스크립트), Neovim 0.12.6, Java 26, macOS 지원, Jupyter 노트북
 - 2026-11: Rust, Markdown 렌더링, 최종 검수 (개인 설정을 `init.lua`에서 분리, `check.sh`와 CI 추가, clangd 로그 줄이기)
 - 2026-11: kickstart upstream merge (lazy.nvim 유지), Nerd Font, 노트북 그래프를 nvim 안에 표시 (image.nvim), 테스트를 neotest로 통합 (`<leader>x`)
+- 2026-12: 스니펫 Tab 점프 정리, 자동완성 frecency, Markdown 수식 표시 (latex2text)

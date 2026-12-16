@@ -46,7 +46,7 @@ printf '#include <iostream>\nint main() { std::cout << 1; }\n' >"$tmp/files/a.cp
 printf 'public class Main {\n    public static void main(String[] args) {}\n}\n' >"$tmp/files/Main.java"
 printf 'print(1)\n' >"$tmp/files/a.py"
 printf 'fn main() {}\n' >"$tmp/files/a.rs"
-printf '# 제목\n\n- [ ] 할 일\n' >"$tmp/files/a.md"
+printf '# 제목\n\n수식 $x^2$\n\n- [ ] 할 일\n' >"$tmp/files/a.md"
 printf 'local x = 1\n' >"$tmp/files/a.lua"
 cat >"$tmp/files/a.ipynb" <<'EOF'
 {"cells":[{"cell_type":"code","execution_count":null,"metadata":{},"outputs":[],"source":["print(1)"]}],"metadata":{},"nbformat":4,"nbformat_minor":5}
@@ -99,7 +99,10 @@ vim.cmd('edit ' .. dir .. '/a.md')
 vim.fn.cursor(vim.fn.line '$', 1)
 vim.wait(800)
 local ns = vim.api.nvim_get_namespaces()['render-markdown.nvim']
-report(ns ~= nil and #vim.api.nvim_buf_get_extmarks(0, ns, 0, -1, {}) > 0, 'Markdown 렌더링')
+local marks = ns and vim.api.nvim_buf_get_extmarks(0, ns, 0, -1, { details = true }) or {}
+report(#marks > 0, 'Markdown 렌더링')
+local formulas = vim.tbl_filter(function(m) return vim.inspect(m[4].virt_text or {}):find 'RenderMarkdownMath' ~= nil end, marks)
+report(#formulas > 0, 'Markdown 수식 표시', #formulas == 0 and ('latex2text: ' .. (vim.fn.executable 'latex2text' == 1 and '있음' or '없음 (uv tool install pylatexenc)') .. ', latex 파서: ' .. tostring(vim.treesitter.language.add 'latex')) or nil)
 
 -- 전역 단축키 / 명령
 vim.cmd('edit ' .. dir .. '/a.lua')
